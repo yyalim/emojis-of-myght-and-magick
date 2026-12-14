@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "gea-framework": {
+      "commit": "46609c8b183821f46ed2af8798b7d8b3e5025ea1",
+      "computedHash": "6df9d7e17cffd7bc8e30aefb374c125b471db4d7dd59d9e97e553f55dd2ebed5",
+      "skillPath": ".cursor/skills/gea-framework/SKILL.md",
+      "source": "dashersw/gea",
+      "sourceType": "github"
+    },
+    "gea-ui-components": {
+      "commit": "46609c8b183821f46ed2af8798b7d8b3e5025ea1",
+      "computedHash": "3e47c2452cd8733f73a980f424f3e71f0720c7b0d4f7a6c22dc340ac18187e04",
+      "skillPath": ".cursor/skills/gea-ui-components/SKILL.md",
+      "source": "dashersw/gea",
+      "sourceType": "github"
+    },
+    "playground-browser-bundles": {
+      "commit": "46609c8b183821f46ed2af8798b7d8b3e5025ea1",
+      "computedHash": "41b4dcc2bae1c7feb25e177cf89d5febdf9bab7c7c9d575c6973f51141fb74a8",
+      "skillPath": ".cursor/skills/playground-browser-bundles/SKILL.md",
+      "source": "dashersw/gea",
+      "sourceType": "github"
+    },
+    "react-to-gea-migration": {
+      "commit": "46609c8b183821f46ed2af8798b7d8b3e5025ea1",
+      "computedHash": "ffed791e4e99e975b45c5b34830325435bf06e0e16a2ec313ff410a1b7d1f900",
+      "skillPath": ".cursor/skills/react-to-gea-migration/SKILL.md",
+      "source": "dashersw/gea",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
