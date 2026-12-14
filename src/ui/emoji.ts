@@ -66,3 +66,6 @@ export function twemojiCode(emoji: string): string {
 export function emojiUrl(emoji: string): string | undefined {
   return ASSETS[twemojiCode(emoji)]
 }
+
+/** Transparent 1×1 GIF, used where an <img> must exist but shows nothing. */
+export const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'

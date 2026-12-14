@@ -1,0 +1,495 @@
+:root {
+  --bg: #1b1712;
+  --bg-2: #2a241c;
+  --panel: #312a20;
+  --panel-edge: #5c4a2e;
+  --ink: #f3e9d2;
+  --ink-dim: #b9a888;
+  --gold: #e0b44c;
+  --attacker: #4f8fe8;
+  --defender: #c94a4a;
+  --move: rgba(190, 235, 140, 0.8);
+  --melee: rgba(230, 80, 60, 0.55);
+  --shoot: rgba(240, 170, 40, 0.6);
+  --hex-w: 58px;
+  --hex-h: calc(var(--hex-w) * 1.1547);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, #3a3024, var(--bg) 70%);
+  color: var(--ink);
+  font: 15px/1.4 Georgia, 'Times New Roman', serif;
+}
+
+img {
+  user-select: none;
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 16px 24px;
+}
+
+/* ── Top bar & turn queue ─────────────────────────── */
+
+.top-bar h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+}
+
+.top-bar h1 img {
+  width: 26px;
+}
+
+.turn-queue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.turn-queue .round {
+  flex: none;
+  color: var(--gold);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.queue-items {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queue-item {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  border-radius: 6px;
+  background: var(--bg-2);
+  border-bottom: 3px solid;
+}
+
+.queue-item img {
+  width: 100%;
+  height: 100%;
+}
+
+.queue-item .count {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  font: bold 11px/1 sans-serif;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+
+.queue-item.side-attacker {
+  border-color: var(--attacker);
+}
+
+.queue-item.side-defender {
+  border-color: var(--defender);
+}
+
+.queue-item.is-active {
+  outline: 2px solid var(--gold);
+  transform: scale(1.1);
+}
+
+.queue-item.is-next {
+  opacity: 0.4;
+}
+
+/* The first next-round item gets a separator */
+.queue-item:not(.is-next) + .queue-item.is-next {
+  margin-left: 14px;
+}
+
+/* ── Layout ───────────────────────────────────────── */
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  align-items: flex-start;
+}
+
+.field-wrap {
+  flex: none;
+}
+
+.side {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ── Battlefield ──────────────────────────────────── */
+
+.battlefield {
+  position: relative;
+  padding: 0;
+  background: linear-gradient(#4b5d32, #3c4a28);
+  border: 2px solid var(--panel-edge);
+  border-radius: 10px;
+  box-sizing: content-box;
+}
+
+.hex {
+  position: absolute;
+  width: var(--hex-w);
+  height: var(--hex-h);
+  padding: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.18);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  cursor: default;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.15s;
+}
+
+/* An inner hex gives each cell a visible border */
+.hex::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: rgba(110, 140, 70, 0.55);
+  clip-path: inherit;
+  z-index: 0;
+}
+
+.hex:nth-child(odd)::before {
+  background: rgba(100, 130, 62, 0.55);
+}
+
+.hex > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hex-move::before,
+.hex-move:nth-child(odd)::before {
+  background: var(--move);
+}
+
+.hex-move,
+.hex-melee,
+.hex-shoot {
+  cursor: pointer;
+}
+
+.hex-move:hover::before {
+  background: rgba(225, 250, 190, 0.95);
+}
+
+.hex-melee::before,
+.hex-melee:nth-child(odd)::before {
+  background: var(--melee);
+}
+
+.hex-shoot::before,
+.hex-shoot:nth-child(odd)::before {
+  background: var(--shoot);
+}
+
+.hex.side-attacker {
+  background: var(--attacker);
+}
+
+.hex.side-defender {
+  background: var(--defender);
+}
+
+.hex-active {
+  background: var(--gold) !important;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.hex-inspected:not(.hex-active) {
+  filter: brightness(1.2);
+}
+
+@keyframes pulse {
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+.hex .unit {
+  width: 64%;
+  height: 64%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+
+.side-defender .unit {
+  transform: scaleX(-1);
+}
+
+.hex .count {
+  position: absolute;
+  bottom: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 22px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font: bold 11px/16px sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ── Actions ──────────────────────────────────────── */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.turn-hint {
+  flex: 1;
+  color: var(--ink-dim);
+  font-style: italic;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  background: linear-gradient(#5a4628, #3f311c);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button img {
+  width: 18px;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Panels ───────────────────────────────────────── */
+
+.panel {
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+}
+
+.panel h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: var(--gold);
+}
+
+.stack-info {
+  min-height: 170px;
+}
+
+.stack-card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stack-card header img {
+  width: 44px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--bg-2);
+  border-bottom: 3px solid;
+}
+
+.stack-card.side-attacker header img {
+  border-color: var(--attacker);
+}
+
+.stack-card.side-defender header img {
+  border-color: var(--defender);
+}
+
+.stack-card .kind {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 13px;
+}
+
+.stack-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: 2px 10px;
+  margin: 10px 0 4px;
+}
+
+.stack-card dt {
+  color: var(--ink-dim);
+}
+
+.stack-card dd {
+  margin: 0;
+}
+
+.stack-card .status {
+  margin: 4px 0 0;
+  min-height: 1.4em;
+  color: var(--gold);
+  font-size: 13px;
+}
+
+.battle-log ol {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 13px;
+}
+
+.battle-log li {
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.battle-log .log-round {
+  color: var(--gold);
+  text-align: center;
+}
+
+.battle-log .log-death,
+.battle-log .log-end {
+  color: #ff9a7a;
+  font-weight: bold;
+}
+
+.battle-log .log-move,
+.battle-log .log-wait,
+.battle-log .log-defend {
+  color: var(--ink-dim);
+}
+
+/* ── Result overlay ───────────────────────────────── */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 10;
+}
+
+.result {
+  width: min(360px, calc(100vw - 32px));
+  padding: 24px;
+  text-align: center;
+  background: var(--panel);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+}
+
+.result img {
+  width: 72px;
+}
+
+.result h2 {
+  margin: 8px 0;
+  font-size: 30px;
+}
+
+.result-win h2 {
+  color: var(--gold);
+}
+
+.result-lose h2 {
+  color: #ff8a6a;
+}
+
+/* ── Small screens ────────────────────────────────── */
+
+@media (max-width: 720px) {
+  :root {
+    --hex-w: calc((100vw - 36px) / 11.5);
+  }
+
+  .field-wrap {
+    width: 100%;
+  }
+
+  .hex .count {
+    font-size: 9px;
+    line-height: 13px;
+    min-width: 16px;
+  }
+}
+
+.battle-log li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.battle-log li img {
+  flex: none;
+  width: 16px;
+  margin-top: 1px;
+  padding-bottom: 1px;
+  border-bottom: 2px solid transparent;
+}
+
+.battle-log li.side-attacker img {
+  border-color: var(--attacker);
+}
+
+.battle-log li.side-defender img {
+  border-color: var(--defender);
+}
+
+.battle-log .log-round {
+  justify-content: center;
+}
+
+.hex.empty .unit,
+.hex.empty .count,
+.battle-log li.no-icon img {
+  display: none;
+}
